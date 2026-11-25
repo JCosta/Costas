@@ -72,6 +72,32 @@ textarea{min-height:80px;resize:vertical}
 .summary{text-align:left;background:#fff6e6;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font:15px/1.6 system-ui,sans-serif;margin-top:14px;white-space:pre-line}
 footer{text-align:center;color:#d9ccb2;font:13px system-ui,sans-serif;margin-top:28px;opacity:.85}
 .hidden{display:none!important}
+.mineBtn{display:block;margin:12px auto 0;font:600 14px system-ui,sans-serif;color:#2b1d0c;background:linear-gradient(180deg,#e6c878,#c9a24a);border:0;border-radius:30px;padding:10px 18px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:92%}
+#mineCard select{width:100%;font:16px system-ui,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.promo{display:block;width:fit-content;max-width:92%;margin:10px auto 0;padding:7px 14px;border-radius:12px;background:rgba(201,162,74,.16);border:1px dashed var(--gold);color:#fbe9bd;font:600 13.5px/1.4 system-ui,sans-serif}
+.dared{display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,#fff4e0,#fdebd0);border:1px solid #ecd39a;border-radius:12px;padding:11px 13px;margin:0 0 14px;font:14.5px/1.45 system-ui,sans-serif;color:#5a4220}
+.dared b{color:var(--red2)}
+.tkbox{margin:18px 0 0;padding:16px;border-radius:14px;background:linear-gradient(160deg,#0f3b2c,#164a37);color:#fbefd9;border:1px solid var(--gold);text-align:center}
+.tkbox h3{font-family:"Playfair Display",Georgia,serif;color:var(--gold2);margin:0 0 6px;font-size:19px}
+.tkbox .nums{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 6px}
+.tkbox .tk{min-width:62px;padding:8px 10px;border-radius:10px;background:#fbefd9;color:var(--red2);font:700 24px "Playfair Display",Georgia,serif;border:2px dashed var(--gold);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.tkbox p{margin:4px 0 0;font:13.5px/1.45 system-ui,sans-serif;color:#e8dcc4}
+.chbox{margin:16px 0 0;padding:16px;border-radius:14px;background:#fff6e6;border:1px solid #ecd39a;text-align:left}
+.chbox h3{font-family:"Playfair Display",Georgia,serif;color:var(--red2);margin:0 0 4px;font-size:20px;text-align:center}
+.chbox .hint{text-align:center}
+.chbox select,.chbox input{width:100%;font:16px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:6px}
+.chbox .preview{margin-top:10px;background:#fff;border:1px dashed #e2cf9f;border-radius:10px;padding:10px 12px;font:14px/1.5 system-ui,sans-serif;color:#3a2c22;white-space:pre-line}
+.chbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chbtns .btn{margin-top:0;font-size:15px;padding:12px}
+.chbox .shuffle{font:600 13px system-ui,sans-serif;background:none;border:0;color:var(--red2);text-decoration:underline;cursor:pointer;padding:6px 0 0}
+.btn.card{background:linear-gradient(180deg,#e6c878,#c9a24a);color:#2b1d0c;border-color:#c9a24a}
+.amb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;background:#fff6e6;border:1px solid #ecd39a;font-family:system-ui,sans-serif}
+.amb h4{margin:0 0 6px;font:700 15px "Playfair Display",Georgia,serif;color:var(--red2)}
+.amb ol{margin:0;padding-left:22px;font-size:14.5px}
+.amb li{margin:2px 0}
+.tklist{font-family:system-ui,sans-serif;font-size:14px;margin-top:8px}
+.tklist div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed #efe3cc}
+.tklist b{color:var(--red2);white-space:nowrap}
 .steps{font:14px system-ui,sans-serif;color:var(--muted);background:#f6eedd;border-radius:20px;padding:5px 12px;display:inline-block;margin:0 0 10px}
 .steps b{color:var(--red2)}
 .eldest{position:relative;margin-top:22px;padding:26px 22px 20px;border-radius:18px;background:linear-gradient(160deg,#7f1622,#5e0f19);color:#fbefd9;border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:17px;line-height:1.65}
@@ -181,6 +207,8 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
     <div class="sub" id="ev"></div>
     <div class="date" id="dt"></div>
     <span class="deadline">📌 Confirme até 8 de dezembro</span>
+    <span class="promo" id="promo"></span>
+    <button class="mineBtn hidden" id="mineBtn">🎟️ Já me inscrevi — ver os meus números e desafiar alguém</button>
     <a class="seeall hidden" id="seeAll" href="#presencas">👀 Ver quem já confirmou</a>
     <div class="orn">✦</div>
   </header>
@@ -206,9 +234,18 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
   </section>
   <!-- ===== fim da mensagem ===== -->
 
+  <section class="card hidden" id="mineCard">
+    <h2>🎟️ Já me inscrevi</h2>
+    <p class="hint">Escolha a sua família para ver os números da sorte e desafiar quem ainda falta.</p>
+    <select id="mineSel"></select>
+    <div id="mineSlot"></div>
+    <button class="btn ghost" id="mineClose">Fechar</button>
+  </section>
+
   <main id="form">
     <section class="card"><svg class="holly" viewBox="0 0 46 30" aria-hidden="true"><path d="M22 16C14 4 4 6 2 10c5 0 6 5 3 8 6-2 10 2 9 7 4-4 8-5 8-9z" fill="#1f6b45"/><path d="M24 16c8-12 18-10 20-6-5 0-6 5-3 8-6-2-10 2-9 7-4-4-8-5-8-9z" fill="#2a7d52"/><circle cx="20" cy="18" r="4" fill="#b52635"/><circle cx="27" cy="18" r="4" fill="#c62f3f"/><circle cx="23.5" cy="23" r="4" fill="#a3202e"/></svg>
       <div class="steps">📝 Inscrição no almoço — <b>3 passos simples</b></div>
+      <div class="dared hidden" id="dared"><span style="font-size:24px">🎯</span><span id="daredTxt"></span></div>
       <h2>1. Procure o seu nome</h2>
       <p class="hint">Escreva o seu primeiro nome e toque na sua família para a selecionar. Pode inscrever mais do que uma família (por exemplo, os seus pais ou filhos). Inscrições até 8 de dezembro.</p>
       <input type="search" id="q" placeholder="Escreva aqui o seu primeiro nome…" autocomplete="off">
@@ -237,6 +274,18 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
     <h2 id="doneTitle">Obrigado pela resposta 🎄</h2>
     <p class="hint" id="doneTxt">A sua resposta foi registada.</p>
     <div class="thanksmsg" id="doneMsg"></div>
+    <div id="doneSlot"></div>
+    <div id="game"><div class="tkbox hidden" id="tkBox"><h3>🎟️ Os seus números da sorte</h3><div class="nums" id="tkNums"><span class="tk">…</span></div><p id="tkTxt">A atribuir os números…</p></div>
+    <div class="chbox hidden" id="chBox">
+      <h3>💪 Eu vou! E tu?</h3>
+      <p class="hint" id="chHint"></p>
+      <select id="chWho"></select>
+      <input type="text" id="chName" class="hidden" placeholder="Nome de quem quer desafiar">
+      <div class="preview" id="chPrev"></div>
+      <button class="shuffle" id="chShuffle">🔀 Outra mensagem</button>
+      <div class="chbtns"><button class="btn wa" id="chWa">Desafiar no WhatsApp</button><button class="btn ghost" id="chShare">Outras apps</button></div>
+      <button class="btn card" id="cardBtn">📸 Partilhar o meu cartão «Eu vou!»</button>
+    </div></div>
     <div class="summary" id="sum"></div>
     <button class="btn wa hidden" id="wa">Enviar também por WhatsApp</button>
     <button class="btn ghost" id="again">Responder por outra família</button>
@@ -249,6 +298,9 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
     <div id="stSum"></div>
     <button class="btn ghost" id="stToggle">Ver a lista da família</button>
     <div id="stList" class="hidden"></div>
+    <div class="amb hidden" id="ambBox"><h4>🏅 Embaixadores do Natal</h4><ol id="ambList"></ol><p class="hint" style="margin:6px 0 0;font-size:13px">Famílias que mais familiares desafiaram com sucesso.</p></div>
+    <button class="btn ghost hidden" id="tkToggle">🎟️ Ver os números da sorte</button>
+    <div class="tklist hidden" id="tkList"></div>
   </section>
 
   <section class="infos">
@@ -268,6 +320,10 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
         <li><span>🥬</span><span>Vegetariana<small>Alho Francês à Brás ou Omelete de Legumes</small></span></li>
       </ul>
       <p style="margin:10px 0 0;font-size:13.5px;color:#e8dcc4">⚠️ Alergias ou restrições? Indique-as no formulário — avisamos a cozinha.</p>
+    </div>
+    <div class="kids" id="sorteioBox">
+      <h3>🎟️ Sorteio no almoço</h3>
+      <ul id="sorteioRules"></ul>
     </div>
     <div class="kids">
       <h3>Preço por pessoa 💶</h3>
@@ -291,6 +347,8 @@ figcaption{margin-top:10px;display:flex;flex-direction:column;align-items:center
 var CONFIG = {
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxRUPWH6DDA3T0zifNS9sSLvsWcmyugGyagqXpk1QJNqS7PIVmhFE5iJD5V3gp9J9QD/exec',
   WHATSAPP: '',
+  SORTEIO: { ATE: '2026-12-01', NORMAL: 1, DOBRO: 2, DESAFIO: 1 },   // tem de bater certo com o Apps Script
+  SITE: 'https://natalcostas2026.bistrobit.fyi/',   // endereço público (vazio = o próprio endereço da página)
   DATE_TEXT: 'Domingo, 20 de dezembro de 2026 · 12h30'
 };
 /* ================================================ */
@@ -373,7 +431,10 @@ $('#send').addEventListener('click',function(){
   var noMeal=people.filter(function(p){return p.coming&&!p.meal});
   if(noMeal.length){err.textContent='Falta escolher o prato de: '+noMeal.map(function(p){return p.name||'companheiro(a)'}).join(', ')+'.';return}
   if(!by){err.textContent='Escreva o seu nome (quem está a responder).';$('#by').focus();return}
-  var payload={submittedAt:new Date().toISOString(),by:by,message:msg,people:people};
+  var sid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  var hhs=chosen.map(function(i){var h=DATA.households[i];return {hk:hkOf(h),label:h.label,coming:people.some(function(p){return p.household===h.label&&p.coming})}});
+  var ref=getRef();if(hhs.some(function(h){return h.hk===ref}))ref='';
+  var payload={submittedAt:new Date().toISOString(),by:by,message:msg,people:people,sid:sid,ref:ref,households:hhs};
   var txt=summaryText(people,by,msg),btn=this;
   function finish(ok){btn.disabled=false;btn.textContent='Confirmar inscrição 🎄';
     $('#form').classList.add('hidden');$('#done').classList.remove('hidden');$('#sum').textContent=txt.split('\n').slice(2).join('\n').trim();
@@ -388,6 +449,7 @@ $('#send').addEventListener('click',function(){
         '<blockquote>Uma família unida é a maior herança que os avós nos deixaram. Cabe-nos a nós mantê-la viva.<small>— 1.ª Edição do Almoço de Natal da Família Costa</small></blockquote>'
       :'<p>Vamos sentir a vossa falta à mesa. A família é sempre a vossa casa, e o vosso lugar fica guardado para a próxima edição.</p><p>Se os planos mudarem, basta voltar a esta página e responder outra vez.</p>'+
         '<blockquote>Mesmo longe, continuamos a ser a mesma família.<small>— Família Costa</small></blockquote>';
+    afterSubmit(ok,anyYes,sid,hhs,people);
     window.scrollTo({top:0,behavior:'smooth'})}
   if(!CONFIG.SCRIPT_URL){finish(false);return}
   setTimeout(loadStatus,3000);setTimeout(loadStatus,8000);
@@ -396,8 +458,144 @@ $('#send').addEventListener('click',function(){
     .then(function(){finish(true)})
     .catch(function(){btn.disabled=false;btn.textContent='Confirmar inscrição 🎄';err.textContent='Não foi possível enviar. Verifique a ligação à internet e tente de novo'+(CONFIG.WHATSAPP?', ou envie por WhatsApp.':'.')});
 });
-$('#again').addEventListener('click',function(){chosen=[];answers={};extras={};$('#q').value='';$('#msg').value='';renderResults();renderPeople();$('#done').classList.add('hidden');$('#form').classList.remove('hidden');window.scrollTo({top:0});$('#q').focus()});
+$('#again').addEventListener('click',function(){chosen=[];answers={};extras={};$('#tkBox').classList.add('hidden');$('#chBox').classList.add('hidden');$('#q').value='';$('#msg').value='';renderResults();renderPeople();$('#done').classList.add('hidden');$('#form').classList.remove('hidden');window.scrollTo({top:0});$('#q').focus()});
 renderResults();
+
+/* ---------- jogo "Eu vou! E tu?" + sorteio ---------- */
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var S=CONFIG.SORTEIO||{},ateTxt=(function(){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(S.ATE||'');return m?(+m[3])+' de '+MESES[+m[2]-1]:''})();
+function hkOf(h){return h.p[0].id+':'+h.p[0].r}
+function hhByKey(k){for(var i=0;i<DATA.households.length;i++)if(hkOf(DATA.households[i])===k)return DATA.households[i];return null}
+function firstNames(h){var n=h.p.filter(function(p){return !p.kid}).map(function(p){return p.n});if(!n.length)n=h.p.map(function(p){return p.n});return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n[0]}
+function siteUrl(){return CONFIG.SITE||(location.origin+location.pathname)}
+function getRef(){try{var r=JSON.parse(localStorage.getItem('natal-ref')||'null');if(r&&Date.now()-r.t<45*864e5)return r.k}catch(e){}return ''}
+(function(){
+  var m=/[?&]de=([^&#]+)/.exec(location.search),k=m?decodeURIComponent(m[1]):'';
+  if(k&&hhByKey(k)){try{localStorage.setItem('natal-ref',JSON.stringify({k:k,t:Date.now()}))}catch(e){}}
+  var r=getRef(),h=r&&hhByKey(r);
+  if(h){$('#daredTxt').innerHTML='<b>'+esc(firstNames(h))+'</b> desafiou-te! Inscreve-te e dás-lhe um número da sorte extra para o sorteio. 😉';$('#dared').classList.remove('hidden')}
+  if(S.ATE){var today=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Lisbon'});
+    $('#promo').textContent=today<=S.ATE?'🎟️ Inscreva-se até '+ateTxt+' e ganhe '+S.DOBRO+' números para o sorteio do almoço!':'🎟️ Cada família inscrita entra no sorteio do almoço!';}
+  else $('#promo').classList.add('hidden');
+  $('#sorteioRules').innerHTML='<li><span>Cada família inscrita</span><b>'+S.NORMAL+' número</b></li>'+(ateTxt?'<li><span>Inscrita até '+ateTxt+'</span><b>'+S.DOBRO+' números</b></li>':'')+'<li><span>Por cada família que desafiar e se inscrever</span><b>+'+S.DESAFIO+' número</b></li>';
+})();
+
+var myHk='',chTpl=0,me='',cardNames=[];
+var TPL=[
+  function(n,l){return (n?n+', eu':'Eu')+' já garanti o meu lugar no Almoço de Natal da Família Costa 🎄… e tu? 😏\nInscreve-te aqui 👉 '+l},
+  function(n,l){return '🎄 Eu vou! E tu'+(n?', '+n:'')+'?\nAinda há lugar à mesa (e bacalhau à Braga 😋). Inscreve-te 👉 '+l},
+  function(n,l){return (n?n+', desafio-te!':'Desafio-te!')+' 💪 Já me inscrevi no Almoço de Natal da Família Costa. Agora é a tua vez 👉 '+l},
+  function(n,l){return '🚨 '+(n?n+', ':'')+'a mesa da Família Costa está a encher! 🪑🎄\nEu já lá tenho lugar. Falta o teu 👉 '+l}
+];
+function afterSubmit(ok,anyYes,sid,hhs,people){
+  $('#doneSlot').appendChild($('#game'));
+  cardNames=people.filter(function(p){return p.coming}).map(function(p){return p.name});
+  var mine=hhs.filter(function(h){return h.coming});
+  myHk=mine.length?mine[0].hk:'';me=people.filter(function(p){return p.coming&&!p.extra})[0];me=me?me.name:'';
+  $('#tkBox').classList.toggle('hidden',!(ok&&anyYes&&CONFIG.SCRIPT_URL));
+  $('#chBox').classList.toggle('hidden',!anyYes);
+  if(anyYes){$('#chHint').textContent='Desafie quem ainda não se inscreveu!'+(CONFIG.SCRIPT_URL?' Se a família dessa pessoa se inscrever, ganha +'+S.DESAFIO+' número da sorte.':'');fillWho();chTpl=Math.floor(Math.random()*TPL.length);updPrev()}
+  if(ok&&anyYes&&CONFIG.SCRIPT_URL){$('#tkNums').innerHTML='<span class="tk">…</span>';$('#tkTxt').textContent='A atribuir os números…';pollTickets(sid,mine,0)}
+}
+function pollTickets(sid,mine,n){
+  setTimeout(function(){
+    fetch(CONFIG.SCRIPT_URL+'?action=ticket&sid='+encodeURIComponent(sid)+'&t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.mine&&d.mine.length){showNums(d.mine.map(function(x){return x.n}),'Guarde-os bem: o sorteio é no dia do almoço! 🍀'+(d.ref?' (E quem o desafiou acabou de ganhar +'+d.ref+'. 😉)':''));loadStatus();return}
+      if(n<5){pollTickets(sid,mine,n+1);return}
+      fetch(CONFIG.SCRIPT_URL+'?action=status&t='+Date.now()).then(function(r){return r.json()}).then(function(s){stData=s;renderStatus();
+        var nums=[];(s.tk||[]).forEach(function(t){if(mine.some(function(h){return h.hk===t.hk||h.label===t.label}))nums=nums.concat(t.nums)});
+        if(nums.length)showNums(nums,'A sua família já tinha estes números. Boa sorte! 🍀');else{$('#tkNums').innerHTML='';$('#tkTxt').textContent='Os números aparecem daqui a pouco na secção «Quem já respondeu».'}}).catch(function(){})
+    }).catch(function(){if(n<5)pollTickets(sid,mine,n+1)})
+  },n?1800:1500)
+}
+function showNums(nums,txt){$('#tkNums').innerHTML=nums.sort(function(a,b){return a-b}).map(function(x){return '<span class="tk">#'+x+'</span>'}).join('');$('#tkTxt').textContent=txt}
+function fillWho(){
+  var opts='<option value="">— Escolha quem quer desafiar —</option>',d=stData;
+  if(d){DATA.households.forEach(function(h,i){if(chosen.indexOf(i)>=0||hkOf(h)===myHk)return;h.p.forEach(function(p){if(p.kid)return;if(d.st[p.id+':'+p.r]===undefined)opts+='<option value="'+esc(p.n)+'">'+esc(p.n)+(p.d?' ('+esc(p.d)+')':'')+'</option>'})})}
+  opts+='<option value="__outro">Outra pessoa (escrever o nome)…</option><option value="__grupo">Toda a família (mensagem para o grupo)</option>';
+  $('#chWho').innerHTML=opts;$('#chName').classList.add('hidden');
+}
+function chTarget(){var v=$('#chWho').value;if(v==='__outro')return $('#chName').value.trim();if(v==='__grupo'||!v)return '';return v}
+function chLink(){return siteUrl()+(myHk?'?de='+encodeURIComponent(myHk):'')}
+function chMsg(){var n=chTarget(),v=$('#chWho').value;if(v==='__grupo')return '🎄 Família, eu já garanti o meu lugar no Almoço de Natal da Família Costa! E vocês? 😏\nInscrevam-se aqui 👉 '+chLink();return TPL[chTpl](n,chLink())}
+function updPrev(){$('#chPrev').textContent=chMsg()}
+$('#chWho').addEventListener('change',function(){$('#chName').classList.toggle('hidden',this.value!=='__outro');if(this.value==='__outro')$('#chName').focus();updPrev()});
+$('#chName').addEventListener('input',updPrev);
+$('#chShuffle').addEventListener('click',function(){chTpl=(chTpl+1)%TPL.length;updPrev()});
+$('#chWa').addEventListener('click',function(){window.open('https://wa.me/?text='+encodeURIComponent(chMsg()),'_blank')});
+$('#chShare').addEventListener('click',function(){var m=chMsg();if(navigator.share){navigator.share({text:m}).catch(function(){})}else{(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(function(){alert('Mensagem copiada! Cole-a onde quiser.')}).catch(function(){prompt('Copie a mensagem:',m)})}});
+
+// cartão "Eu vou!" (imagem para partilhar / estados do WhatsApp)
+$('#cardBtn').addEventListener('click',function(){
+  var b=this,old=b.textContent;b.disabled=true;b.textContent='A preparar o cartão…';
+  makeCard().then(function(blob){
+    var file=new File([blob],'eu-vou-natal-costa.png',{type:'image/png'}),txt='🎄 Eu vou ao Almoço de Natal da Família Costa! E tu? 👉 '+chLink();
+    if(navigator.canShare&&navigator.canShare({files:[file]})){return navigator.share({files:[file],text:txt}).catch(function(){})}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eu-vou-natal-costa.png';document.body.appendChild(a);a.click();a.remove();
+  }).catch(function(){alert('Não foi possível criar o cartão neste browser.')}).then(function(){b.disabled=false;b.textContent=old});
+});
+function makeCard(){
+  return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return new Promise(function(res,rej){
+    var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+    var bg=g.createRadialGradient(W/2,-100,50,W/2,H/2,H);bg.addColorStop(0,'#24644a');bg.addColorStop(.5,'#0f3b2c');bg.addColorStop(1,'#0a2b20');g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.fillStyle='rgba(255,255,255,.5)';for(var i=0;i<90;i++){g.beginPath();g.arc(Math.random()*W,Math.random()*H,Math.random()*3+1,0,7);g.fill()}
+    g.strokeStyle='#c9a24a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);g.lineWidth=2;g.strokeRect(54,54,W-108,H-108);
+    g.textAlign='center';
+    var img=document.querySelector('.pframe img'),y=150;
+    function rest(){
+      g.fillStyle='#e6c878';g.font='150px "Great Vibes", "Brush Script MT", cursive';g.fillText('Eu vou!',W/2,y+150);
+      g.fillStyle='#fff';g.font='bold 46px "Playfair Display", Georgia, serif';
+      var who=me||'';var names=cardNames.slice();
+      var line=names.length>1?names.slice(0,-1).join(', ')+' e '+names[names.length-1]:(names[0]||who);
+      wrap(g,line,W/2,y+240,W-200,56);
+      g.fillStyle='#fbe9bd';g.font='italic 40px Georgia, serif';g.fillText('Almoço de Natal da Família Costa',W/2,H-330);
+      g.font='36px Georgia, serif';g.fillText('Domingo, 20 de dezembro · 12h30',W/2,H-275);
+      g.fillStyle='#c62f3f';roundRect(g,W/2-250,H-225,500,92,46);g.fill();
+      g.fillStyle='#fff';g.font='bold 52px system-ui, sans-serif';g.fillText('E tu? 😏',W/2,H-163);
+      g.fillStyle='#e8dcc4';g.font='30px system-ui, sans-serif';g.fillText(siteUrl().replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H-90);
+      c.toBlob(function(b){b?res(b):rej()},'image/png')}
+    if(img&&img.complete&&img.naturalWidth){var iw=640,ih=Math.round(iw*img.naturalHeight/img.naturalWidth),ix=(W-iw)/2;
+      g.fillStyle='#c9a24a';roundRect(g,ix-12,y-12,iw+24,ih+24,26);g.fill();g.save();roundRect(g,ix,y,iw,ih,18);g.clip();g.drawImage(img,ix,y,iw,ih);g.restore();
+      y+=ih+20;g.fillStyle='#e6c878';g.font='italic 34px Georgia, serif';g.fillText('Em memória de António & Maria',W/2,y+30);y+=30}
+    rest();
+  })})
+}
+function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function wrap(g,text,x,y,maxW,lh){var words=String(text).split(' '),line='',yy=y;words.forEach(function(w){var t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){g.fillText(line,x,yy);line=w;yy+=lh}else line=t});g.fillText(line,x,yy)}
+
+
+// "Já me inscrevi": números + desafio sem voltar a preencher
+function registeredHH(){var d=stData||{st:{},tk:[]};return DATA.households.map(function(h,i){return {h:h,i:i,yes:h.p.filter(function(p){return d.st[p.id+':'+p.r]===1})}}).filter(function(x){return x.yes.length})}
+function initMine(){var list=registeredHH();$('#mineBtn').classList.toggle('hidden',!list.length);
+  $('#mineSel').innerHTML='<option value="">— Escolha a sua família —</option>'+list.map(function(x){return '<option value="'+x.i+'">'+esc(x.h.label)+'</option>'}).join('')}
+$('#mineBtn').addEventListener('click',function(){$('#mineCard').classList.remove('hidden');$('#mineCard').scrollIntoView({behavior:'smooth',block:'start'})});
+function parkGame(){$('#doneSlot').appendChild($('#game'));$('#tkBox').classList.add('hidden');$('#chBox').classList.add('hidden')}
+$('#mineClose').addEventListener('click',function(){$('#mineCard').classList.add('hidden');$('#mineSel').value='';parkGame()});
+$('#mineSel').addEventListener('change',function(){
+  if(this.value===''){parkGame();return}
+  var i=+this.value,h=DATA.households[i],d=stData||{tk:[],st:{}},hk=hkOf(h);
+  var yes=h.p.filter(function(p){return d.st[p.id+':'+p.r]===1});
+  myHk=hk;me=yes.length?yes[0].n:h.p[0].n;cardNames=yes.map(function(p){return p.n});
+  Object.keys(d.comp||{}).forEach(function(k){var c=d.comp[k];if(c.h===h.label&&c.v)cardNames.push(c.n)});
+  $('#mineSlot').appendChild($('#game'));
+  var nums=[];(d.tk||[]).forEach(function(t){if(t.hk===hk||t.label===h.label)nums=nums.concat(t.nums)});
+  $('#tkBox').classList.toggle('hidden',!CONFIG.SCRIPT_URL);
+  if(nums.length)showNums(nums,'Guarde-os bem: o sorteio é no dia do almoço! 🍀 Desafie mais familiares para ganhar números extra.');
+  else{$('#tkNums').innerHTML='';$('#tkTxt').textContent='Os números ainda não aparecem: tente daqui a pouco.'}
+  $('#chBox').classList.remove('hidden');$('#chHint').textContent='Desafie quem ainda não se inscreveu! Se a família dessa pessoa se inscrever, ganha +'+S.DESAFIO+' número da sorte.';
+  fillWho();chTpl=Math.floor(Math.random()*TPL.length);updPrev();
+});
+
+// secção "Quem já respondeu": embaixadores e números da sorte
+function renderGame(){
+  initMine();
+  var d=stData||{},amb=(d.amb||[]).slice(0,5),tk=d.tk||[];
+  $('#ambBox').classList.toggle('hidden',!amb.length);
+  $('#ambList').innerHTML=amb.map(function(a){var h=hhByKey(a.hk);return '<li><b>'+esc(h?firstNames(h):a.label)+'</b> — '+a.n+' desafio'+(a.n>1?'s':'')+' ganho'+(a.n>1?'s':'')+'</li>'}).join('');
+  $('#tkToggle').classList.toggle('hidden',!tk.length);
+  $('#tkList').innerHTML=tk.map(function(t){var h=hhByKey(t.hk);return '<div><span>'+esc(h?firstNames(h):t.label)+'</span><b>'+t.nums.map(function(n){return '#'+n}).join(' ')+'</b></div>'}).join('');
+}
+$('#tkToggle').addEventListener('click',function(){var h=$('#tkList').classList.toggle('hidden');this.textContent=h?'🎟️ Ver os números da sorte':'🎟️ Esconder os números'});
 
 /* ---------- quem já respondeu ---------- */
 var stData=null;
@@ -416,7 +614,7 @@ function renderStatus(){var d=stData,yes=0,no=0,pend=0,html='';
   var tot=yes+no+pend;
   $('#stSum').innerHTML='<div class="stgrid"><div><b style="color:var(--ok)">'+yes+'</b><span>Confirmados</span></div><div><b style="color:var(--no)">'+no+'</b><span>Não vêm</span></div><div><b style="color:#a06d16">'+pend+'</b><span>Faltam responder</span></div></div>'+
     '<div class="bar"><i style="width:'+(tot?yes/tot*100:0)+'%;background:var(--ok)"></i><i style="width:'+(tot?no/tot*100:0)+'%;background:var(--no)"></i></div>';
-  $('#stList').innerHTML=html;$('#status').classList.remove('hidden');$('#seeAll').classList.remove('hidden');
+  $('#stList').innerHTML=html;$('#status').classList.remove('hidden');renderGame();$('#seeAll').classList.remove('hidden');
   if(location.hash==='#presencas'&&!renderStatus.done){renderStatus.done=1;openList()}}
 function openList(){$('#stList').classList.remove('hidden');$('#stToggle').textContent='Esconder a lista';$('#status').scrollIntoView({behavior:'smooth',block:'start'})}
 $('#seeAll').addEventListener('click',function(e){e.preventDefault();openList();try{history.replaceState(null,'','#presencas')}catch(x){}});
