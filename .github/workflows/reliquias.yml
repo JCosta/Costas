@@ -1,0 +1,37 @@
+# Reduz automaticamente as fotos das pastas reliquias/ e fotos/ sempre que se acrescentam fotos.
+# Fotos com mais de 1600 px ou 400 KB são redimensionadas (máx. 1600 px), rodadas pela orientação
+# da câmara e ficam sem metadados (incluindo localização GPS). Converte também .heic do iPhone para .jpg.
+name: Reduzir relíquias
+on:
+  push:
+    branches: [main]
+    paths: ['reliquias/**', 'fotos/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reduzir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar ImageMagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick libheif-examples
+      - name: Converter HEIC para JPG
+        run: |
+          shopt -s nullglob nocaseglob
+          for f in reliquias/*.heic fotos/*.heic; do heif-convert -q 85 "$f" "${f%.*}.jpg" && rm "$f"; done
+      - name: Reduzir fotos grandes
+        run: |
+          dirs=$(ls -d reliquias fotos 2>/dev/null || true); [ -n "$dirs" ] || exit 0
+          find $dirs -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+          while IFS= read -r -d '' f; do
+            w=$(identify -format '%w' "$f[0]"); h=$(identify -format '%h' "$f[0]"); s=$(stat -c %s "$f")
+            if [ "$w" -gt 1600 ] || [ "$h" -gt 1600 ] || [ "$s" -gt 409600 ]; then
+              mogrify -auto-orient -resize '1600x1600>' -strip -quality 82 "$f"; echo "reduzida: $f"
+            fi
+          done
+      - name: Guardar
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Fotos reduzidas automaticamente" && git push)
