@@ -93,7 +93,7 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
     <label for="by">O seu nome (opcional)</label>
     <input type="text" id="by" maxlength="60" placeholder="Ex.: Joana, filha de Rosa e Fernando">
     <label class="pick">📸 Escolher fotos ou vídeos<input type="file" id="file" accept="image/*,video/*" multiple></label>
-    <div class="hint">Pode escolher várias de uma vez e, se quiser, escrever uma pequena legenda em cada uma (ex.: «Natal de 1985 em casa dos avós»).<br> As fotos são reduzidas no telemóvel antes de serem enviadas.<br>🎬 Vídeos: até <b>60 segundos</b> e <b>150 MB</b>. Com rede fraca, os vídeos demoram um pouco mais.</div>
+    <div class="hint">Pode escolher várias de uma vez.<br>✍️ <b>Legenda opcional:</b> ajuda a identificar quem aparece na foto, onde e quando (ex.: «Tia Rosa e Tio Fernando, Natal de 1985 em casa dos avós»).<br> As fotos são reduzidas no telemóvel antes de serem enviadas.<br>🎬 Vídeos: até <b>60 segundos</b> e <b>150 MB</b>. Com rede fraca, os vídeos demoram um pouco mais.</div>
     <div class="list" id="list"></div>
     <button class="send hidden" id="send">⬆️ Enviar</button>
     <div class="msg" id="msg"></div>
@@ -108,7 +108,7 @@ var queue=[],busy=false,sent=0,failed=0;
 var pend=[];
 $('#file').addEventListener('change',function(){[].slice.call(this.files).forEach(function(f){
   var row=document.createElement('div');row.className='row';var isV=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name),u=URL.createObjectURL(f);
-  row.innerHTML='<div class="it">'+(isV?'<video src="'+u+'#t=0.5" muted playsinline></video><div class="bar"></div>':'<img src="'+u+'" alt="">')+'<span>'+(isV?'🎬 vídeo':'📷 foto')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional)"></textarea><button class="x" title="Retirar">✕</button>';
+  row.innerHTML='<div class="it">'+(isV?'<video src="'+u+'#t=0.5" muted playsinline></video><div class="bar"></div>':'<img src="'+u+'" alt="">')+'<span>'+(isV?'🎬 vídeo':'📷 foto')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional): quem aparece, onde, quando…"></textarea><button class="x" title="Retirar">✕</button>';
   $('#list').appendChild(row);var j={f:f,el:row.querySelector('.it'),row:row,isV:isV};pend.push(j);
   row.querySelector('.x').addEventListener('click',function(){pend.splice(pend.indexOf(j),1);row.remove();upd()})});this.value='';upd()});
 function upd(){var n=pend.length;$('#send').classList.toggle('hidden',!n);$('#send').textContent='⬆️ Enviar '+(n===1?'1 ficheiro':n+' ficheiros')}
