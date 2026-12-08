@@ -23,9 +23,15 @@ input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px soli
 .pick{display:block;margin-top:16px;text-align:center;border:0;border-radius:40px;padding:16px;font:700 19px system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#c62f3f,#8f1a27);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .pick input{display:none}
 .hint{font:13px system-ui,sans-serif;color:#7a6a55;margin-top:10px;text-align:center;line-height:1.45}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:16px}
-.it{position:relative;border-radius:10px;overflow:hidden;background:#e9dcc2;aspect-ratio:1}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.row{display:flex;gap:10px;align-items:stretch}
+.row textarea{flex:1;min-height:84px;resize:vertical;padding:8px 10px;border-radius:10px;border:1px solid #d9c79f;font:15px system-ui,sans-serif;background:#fff}
+.row textarea:disabled{background:#f3ead7;color:#6d5a43}
+.row .x{border:0;background:none;font-size:20px;color:#a3202e;cursor:pointer;padding:0 4px}
+.it{position:relative;border-radius:10px;overflow:hidden;background:#e9dcc2;width:84px;height:84px;flex-shrink:0}
 .it img{width:100%;height:100%;object-fit:cover;display:block}
+.send{display:block;width:100%;margin-top:14px;border:0;border-radius:40px;padding:14px;font:700 18px system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#2a7d52,#1f6b45);cursor:pointer}
+.send:disabled{opacity:.45;cursor:default}
 .it video{width:100%;height:100%;object-fit:cover;display:block}
 .it .bar{position:absolute;left:0;bottom:0;height:4px;background:#c9a24a;width:0;transition:width .2s}
 .it span{position:absolute;inset:auto 0 0 0;padding:4px;font:700 12px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55);text-align:center}
@@ -43,8 +49,9 @@ input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px soli
     <label for="by">O seu nome (opcional)</label>
     <input type="text" id="by" maxlength="60" placeholder="Ex.: Joana, filha de Rosa e Fernando">
     <label class="pick">📸 Escolher fotos ou vídeos<input type="file" id="file" accept="image/*,video/*" multiple></label>
-    <div class="hint">Pode escolher várias de uma vez. As fotos são reduzidas no telemóvel antes de serem enviadas.<br>🎬 Vídeos: até <b>60 segundos</b> e <b>150 MB</b>. Com rede fraca, os vídeos demoram um pouco mais.</div>
+    <div class="hint">Pode escolher várias de uma vez e, se quiser, escrever uma pequena legenda em cada uma (ex.: «Natal de 1985 em casa dos avós»).<br> As fotos são reduzidas no telemóvel antes de serem enviadas.<br>🎬 Vídeos: até <b>60 segundos</b> e <b>150 MB</b>. Com rede fraca, os vídeos demoram um pouco mais.</div>
     <div class="list" id="list"></div>
+    <button class="send hidden" id="send">⬆️ Enviar</button>
     <div class="msg" id="msg"></div>
   </div>
 </div>
@@ -54,8 +61,14 @@ var $=function(s){return document.querySelector(s)};
 try{$('#by').value=localStorage.getItem('natal-by')||''}catch(e){}
 $('#by').addEventListener('change',function(){try{localStorage.setItem('natal-by',this.value.trim())}catch(e){}});
 var queue=[],busy=false,sent=0,failed=0;
+var pend=[];
 $('#file').addEventListener('change',function(){[].slice.call(this.files).forEach(function(f){
-  var el=document.createElement('div');el.className='it';el.innerHTML='<span>⏳ na fila</span>';$('#list').appendChild(el);queue.push({f:f,el:el})});this.value='';run()});
+  var row=document.createElement('div');row.className='row';var isV=/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name),u=URL.createObjectURL(f);
+  row.innerHTML='<div class="it">'+(isV?'<video src="'+u+'#t=0.5" muted playsinline></video><div class="bar"></div>':'<img src="'+u+'" alt="">')+'<span>'+(isV?'🎬 vídeo':'📷 foto')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional)"></textarea><button class="x" title="Retirar">✕</button>';
+  $('#list').appendChild(row);var j={f:f,el:row.querySelector('.it'),row:row,isV:isV};pend.push(j);
+  row.querySelector('.x').addEventListener('click',function(){pend.splice(pend.indexOf(j),1);row.remove();upd()})});this.value='';upd()});
+function upd(){var n=pend.length;$('#send').classList.toggle('hidden',!n);$('#send').textContent='⬆️ Enviar '+(n===1?'1 ficheiro':n+' ficheiros')}
+$('#send').addEventListener('click',function(){pend.forEach(function(j){j.leg=j.row.querySelector('textarea').value.trim();j.row.querySelector('textarea').disabled=true;var x=j.row.querySelector('.x');if(x)x.remove();lbl(j,'⏳ na fila');queue.push(j)});pend=[];upd();run()});
 function shrink(file){return new Promise(function(res,rej){var url=URL.createObjectURL(file),im=new Image();
   im.onload=function(){var M=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');
     c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
@@ -68,15 +81,14 @@ function meta(file){return new Promise(function(res){var v=document.createElemen
 function b64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1])};r.onerror=rej;r.readAsDataURL(file)})}
 function sendVideo(j){var f=j.f,by=$('#by').value.trim();
   return meta(f).then(function(m){
-    j.el.insertAdjacentHTML('afterbegin','<video src="'+m.u+'#t=0.5" muted playsinline></video><div class="bar"></div>');
     if(m.d&&m.d>VMAX_S+1)throw 'longo';if(f.size>VMAX_MB*1048576)throw 'grande';
     var mime=f.type||'video/mp4';lbl(j,'⬆️ a preparar…');
-    return fetch(SCRIPT_URL+'?action=upurl&mime='+encodeURIComponent(mime)+'&size='+f.size+'&name='+encodeURIComponent(f.name)+'&by='+encodeURIComponent(by)+'&origin='+encodeURIComponent(location.origin)+'&t='+Date.now())
+    return fetch(SCRIPT_URL+'?action=upurl&mime='+encodeURIComponent(mime)+'&size='+f.size+'&name='+encodeURIComponent(f.name)+'&by='+encodeURIComponent(by)+'&leg='+encodeURIComponent(j.leg||'')+'&origin='+encodeURIComponent(location.origin)+'&t='+Date.now())
       .then(function(r){return r.json()}).then(function(d){if(!d||!d.ok||!d.url)throw 'sessao';return putChunks(d.url,f,mime,j)})
       .catch(function(e){if(e==='longo'||e==='grande')throw e;
         // plano B: vídeos pequenos vão inteiros pelo Apps Script
         if(f.size>25*1048576)throw 'falha';lbl(j,'⬆️ a enviar…');
-        return b64(f).then(function(data){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:by,mime:mime,name:f.name,data:data})})})})})}
+        return b64(f).then(function(data){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:by,leg:j.leg||'',mime:mime,name:f.name,data:data})})})})})}
 function putChunks(url,f,mime,j){var CH=8*1048576,pos=0,tries=0,bar=j.el.querySelector('.bar');
   return new Promise(function(res,rej){(function next(){var end=Math.min(pos+CH,f.size),x=new XMLHttpRequest();x.open('PUT',url);
     x.setRequestHeader('Content-Range','bytes '+pos+'-'+(end-1)+'/'+f.size);
@@ -88,9 +100,9 @@ function putChunks(url,f,mime,j){var CH=8*1048576,pos=0,tries=0,bar=j.el.querySe
     x.send(f.slice(pos,end))})()})}
 function run(){if(busy)return;var j=queue.shift();if(!j){if(sent||failed)$('#msg').innerHTML=(sent?'✅ <b>'+sent+(sent===1?' enviado':' enviados')+'</b>. Obrigado! 💛':'')+(failed?'<br>⚠️ '+failed+' não '+(failed===1?'foi possível enviar':'foram possíveis de enviar')+'.':'');return}
   busy=true;lbl(j,'⬆️ a enviar…');$('#msg').textContent='';
-  var isV=/^video\//.test(j.f.type)||/\.(mp4|mov|m4v|webm|3gp)$/i.test(j.f.name);
-  (isV?sendVideo(j):shrink(j.f).then(function(du){j.el.insertAdjacentHTML('afterbegin','<img src="'+du+'" alt="">');
-    return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:$('#by').value.trim(),data:du.split(',')[1]})})}))
+  var isV=j.isV;
+  (isV?sendVideo(j):shrink(j.f).then(function(du){
+    return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:$('#by').value.trim(),leg:j.leg||'',data:du.split(',')[1]})})}))
   .then(function(){sent++;j.el.classList.add('ok');lbl(j,'✅ enviado');var b=j.el.querySelector('.bar');if(b)b.style.width='100%'})
   .catch(function(e){failed++;j.el.classList.add('err');lbl(j,e==='longo'?'⚠️ mais de '+VMAX_S+' s':e==='grande'?'⚠️ demasiado grande':'⚠️ falhou')})
   .then(function(){busy=false;run()})}
