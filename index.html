@@ -741,7 +741,7 @@ function updPend(){var d=stData;if(!d||!d.st)return;
   var el=$('#cdPend');el.classList.remove('hidden');
   if(!miss.length){el.innerHTML='🎉 <b>Todas as famílias já responderam!</b> Que orgulho 💛';return}
   var ram={};miss.forEach(function(h){ram[h.b]=1});var rk=Object.keys(ram);
-  el.innerHTML='👀 '+(miss.length===1?'Ainda falta responder <b>1 família</b>':'Ainda faltam responder <b>'+miss.length+' famílias</b>')+(rk.length<=3?' (Ramo '+rk.map(esc).join(', Ramo ')+')':'')+'. Conhece alguma? Puxe-lhe a orelha! 👂'}
+  }
 function renderStatus(){var d=stData,yes=0,no=0,pend=0,html='';
   var comps=Object.keys(d.comp||{}).map(function(k){return d.comp[k]});
   var groups={},order=[];DATA.households.forEach(function(h){if(!groups[h.b]){groups[h.b]=[];order.push(h.b)}groups[h.b].push(h)});
