@@ -139,6 +139,7 @@ function preload(){var done=0,ok=[];$('#info').textContent='A preparar '+fotos.l
 var order=[],pos=-1,timer=null,playing=true,DUR=8,cur=null,lock=null;
 /* fotos novas enviadas durante o almoço: procura de minuto a minuto e mostra-as logo a seguir */
 function refresh(){listDrive().then(function(list){var known={};fotos.forEach(function(f){if(f.id)known[f.id]=1});
+  var byId={};fotos.forEach(function(f){if(f.id)byId[f.id]=f});list.forEach(function(n){var o=byId[n.id];if(o){o.leg=n.leg;o.by=n.by}});
   var news=list.filter(function(f){return !known[f.id]});
   news.forEach(function(f){var add=function(){fotos.push(f);order.splice(Math.max(pos+1,0),0,fotos.length-1);if(pos>=0)$('#cnt').textContent=(pos+1)+' / '+order.length};
     if(f.v)return add();var im=new Image();im.onload=function(){f.w=im.naturalWidth;f.h=im.naturalHeight;f.img=im;add()};im.src=f.u});

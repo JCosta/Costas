@@ -13,7 +13,8 @@
 :root{--gold:#c9a24a;--gold2:#e6c878;--cream:#fbe9bd}
 *{box-sizing:border-box}
 html{background:#0a2b20}
-html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#24644a,#0f3b2c 45%,#0a2b20) fixed;color:var(--cream);font-family:PF,Georgia,serif}
+html,body{margin:0;min-height:100%;color:var(--cream);font-family:PF,Georgia,serif}
+body{background:radial-gradient(ellipse at 50% -10%,#24644a,#0f3b2c 45%,#0a2b20) fixed}
 .wrap{max-width:560px;margin:0 auto;padding:0 18px 40px;text-align:center}
 .lead{color:#f3e3c3;font-size:17px;margin:8px 0 18px;line-height:1.45}
 .card{background:#fbf5e6;color:#163f2e;border-radius:18px;border:1px solid var(--gold);padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:left}
@@ -60,6 +61,11 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
 .orn:before,.orn:after{content:"";width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .orn:after{transform:scaleX(-1)}
 .ttl{font-family:PF,Georgia,serif;font-weight:700;font-size:25px;color:#fff;margin:14px 0 0}
+.card.old{margin-top:18px}
+.card.old h3{font-family:PF,Georgia,serif;margin:0 0 4px;font-size:20px}
+.row .sv{border:1px solid #1f6b45;background:#fff;color:#1f6b45;border-radius:10px;padding:0 10px;font:700 13px system-ui,sans-serif;cursor:pointer;flex-shrink:0}
+.row .sv.ok{background:#1f6b45;color:#fff}
+.send.ghost{background:#fff;color:#1f6b45;border:1px solid #1f6b45}
 .hidden{display:none!important}
 </style>
 </head>
@@ -83,8 +89,6 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
       <figcaption><span class="pnames">António &amp; Maria</span><span class="pnote">Os nossos patriarcas · sempre connosco</span></figcaption>
     </figure>
     <h1>Família Costa</h1>
-    <div class="sub">Almoço de Natal · 1.ª Edição</div>
-    <div class="date">Domingo, 20 de dezembro de 2026 · 12h30</div>
     <div class="orn">✦</div>
   </header>
   <h2 class="ttl">📸 Partilhe fotos e vídeos</h2>
@@ -97,6 +101,12 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
     <div class="list" id="list"></div>
     <button class="send hidden" id="send">⬆️ Enviar</button>
     <div class="msg" id="msg"></div>
+  </div>
+  <div class="card old hidden" id="old">
+    <h3>🖼️ Fotos já partilhadas</h3>
+    <p class="hint" style="text-align:left;margin:0 0 10px">Reconhece alguém? Acrescente ou corrija a legenda e carregue em <b>Guardar</b>.</p>
+    <div class="list" id="oldList"></div>
+    <button class="send ghost hidden" id="oldMore">Ver mais</button>
   </div>
 </div>
 <script>
@@ -149,7 +159,22 @@ function run(){if(busy)return;var j=queue.shift();if(!j){if(sent||failed)$('#msg
     return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:$('#by').value.trim(),leg:j.leg||'',data:du.split(',')[1]})})}))
   .then(function(){sent++;j.el.classList.add('ok');lbl(j,'✅ enviado');var b=j.el.querySelector('.bar');if(b)b.style.width='100%'})
   .catch(function(e){failed++;j.el.classList.add('err');lbl(j,e==='longo'?'⚠️ mais de '+VMAX_S+' s':e==='grande'?'⚠️ demasiado grande':'⚠️ falhou')})
-  .then(function(){busy=false;run()})}
+  .then(function(){busy=false;if(!queue.length)setTimeout(loadOld,2500);run()})}
+
+/* ---------- legendas das fotos já enviadas ---------- */
+var OLD=[],shownOld=0;
+function thumb(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w300'}
+function loadOld(){fetch(SCRIPT_URL+'?action=fotos&t='+Date.now()).then(function(r){return r.json()}).then(function(d){OLD=(d&&d.fotos||[]).slice().reverse();$('#oldList').innerHTML='';shownOld=0;moreOld();$('#old').classList.toggle('hidden',!OLD.length)}).catch(function(){})}
+function moreOld(){OLD.slice(shownOld,shownOld+12).forEach(function(f){var row=document.createElement('div');row.className='row';
+  row.innerHTML='<div class="it"><img loading="lazy" src="'+thumb(f.id)+'" alt=""><span>'+(f.v?'🎬 vídeo':'📷 foto')+(f.by?' · '+esc(f.by):'')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional): quem aparece, onde, quando…"></textarea><button class="sv">Guardar</button>';
+  var ta=row.querySelector('textarea'),bt=row.querySelector('.sv');ta.value=f.leg||'';
+  ta.addEventListener('input',function(){bt.classList.remove('ok');bt.textContent='Guardar'});
+  bt.addEventListener('click',function(){bt.textContent='…';fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'legenda',id:f.id,leg:ta.value.trim()})})
+    .then(function(){f.leg=ta.value.trim();bt.classList.add('ok');bt.textContent='✓ Guardado'}).catch(function(){bt.textContent='⚠️ Tentar de novo'})});
+  $('#oldList').appendChild(row)});shownOld+=12;$('#oldMore').classList.toggle('hidden',shownOld>=OLD.length)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+$('#oldMore').addEventListener('click',moreOld);
+loadOld();
 (function(){var s=document.getElementById('snow'),ch=['❄','❅','✦','•'];for(var i=0;i<22;i++){var e=document.createElement('i');e.textContent=ch[i%4];e.style.left=Math.random()*100+'vw';e.style.fontSize=(8+Math.random()*12)+'px';e.style.animationDuration=(9+Math.random()*12)+'s';e.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(e)}})();
 </script>
 </body>
