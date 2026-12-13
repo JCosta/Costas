@@ -62,6 +62,8 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
 .orn:after{transform:scaleX(-1)}
 .ttl{font-family:PF,Georgia,serif;font-weight:700;font-size:25px;color:#fff;margin:14px 0 0}
 .card.old{margin-top:18px}
+.find{display:flex;gap:8px;margin:0 0 10px}.find input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid #d9c79f;font:16px system-ui,sans-serif}.find button{border:1px solid #1f6b45;background:#1f6b45;color:#fff;border-radius:10px;padding:0 14px;font:700 14px system-ui,sans-serif}
+.row.hl{outline:3px solid #c9a24a;border-radius:12px;background:#fff8e6}
 .card.old h3{font-family:PF,Georgia,serif;margin:0 0 4px;font-size:20px}
 .row .bts{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .row .rot{border:1px solid #c9a24a;background:#fff;color:#7a5a20;border-radius:10px;padding:6px 8px;font:700 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
@@ -107,7 +109,8 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
   </div>
   <div class="card old hidden" id="old">
     <h3>🖼️ Fotos já partilhadas</h3>
-    <p class="hint" style="text-align:left;margin:0 0 10px">Reconhece alguém? Acrescente ou corrija a legenda e carregue em <b>Guardar</b>. Foto ou vídeo de lado? Carregue em <b>↻ Rodar</b> até ficar direito.</p>
+    <p class="hint" style="text-align:left;margin:0 0 10px">Reconhece alguém? Acrescente ou corrija a legenda e carregue em <b>Guardar</b>. Foto ou vídeo de lado? Carregue em <b>↻ Rodar</b> até ficar direito. O número (#) é o mesmo que aparece no diaporama.</p>
+    <div class="find"><input type="number" id="findN" min="1" placeholder="N.º da foto (ex.: 12)"><button id="findB">Procurar</button></div>
     <div class="list" id="oldList"></div>
     <button class="send ghost hidden" id="oldMore">Ver mais</button>
   </div>
@@ -167,9 +170,9 @@ function run(){if(busy)return;var j=queue.shift();if(!j){if(sent||failed)$('#msg
 /* ---------- legendas das fotos já enviadas ---------- */
 var OLD=[],shownOld=0;
 function thumb(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w300'}
-function loadOld(){fetch(SCRIPT_URL+'?action=fotos&t='+Date.now()).then(function(r){return r.json()}).then(function(d){OLD=(d&&d.fotos||[]).slice().reverse();$('#oldList').innerHTML='';shownOld=0;moreOld();$('#old').classList.toggle('hidden',!OLD.length)}).catch(function(){})}
+function loadOld(){fetch(SCRIPT_URL+'?action=fotos&t='+Date.now()).then(function(r){return r.json()}).then(function(d){OLD=(d&&d.fotos||[]).map(function(f,i){f.num=i+1;return f}).reverse();$('#oldList').innerHTML='';shownOld=0;moreOld();$('#old').classList.toggle('hidden',!OLD.length)}).catch(function(){})}
 function moreOld(){OLD.slice(shownOld,shownOld+12).forEach(function(f){var row=document.createElement('div');row.className='row';
-  row.innerHTML='<div class="it"><img loading="lazy" src="'+thumb(f.id)+'" alt=""><span>'+(f.v?'🎬 vídeo':'📷 foto')+(f.by?' · '+esc(f.by):'')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional): quem aparece, onde, quando…"></textarea><div class="bts"><button class="rot" title="Rodar 90°">↻ Rodar</button><button class="sv">Guardar</button></div>';
+  row.innerHTML='<div class="it"><img loading="lazy" src="'+thumb(f.id)+'" alt=""><span>#'+f.num+' · '+(f.v?'🎬':'📷')+(f.by?' '+esc(f.by):'')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional): quem aparece, onde, quando…"></textarea><div class="bts"><button class="rot" title="Rodar 90°">↻ Rodar</button><button class="sv">Guardar</button></div>';
   var ta=row.querySelector('textarea'),bt=row.querySelector('.sv'),rb=row.querySelector('.rot'),im=row.querySelector('.it img');ta.value=f.leg||'';
   var setRot=function(){im.style.transform='rotate('+(f.rot||0)+'deg)'};setRot();
   rb.addEventListener('click',function(){f.rot=((f.rot||0)+90)%360;setRot();rb.textContent='…';
@@ -181,6 +184,9 @@ function moreOld(){OLD.slice(shownOld,shownOld+12).forEach(function(f){var row=d
   $('#oldList').appendChild(row)});shownOld+=12;$('#oldMore').classList.toggle('hidden',shownOld>=OLD.length)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 $('#oldMore').addEventListener('click',moreOld);
+function findOld(){var n=+$('#findN').value;if(!n)return;var ix=OLD.findIndex(function(f){return f.num===n});if(ix<0){alert('Não existe a foto #'+n+'.');return}
+  while(shownOld<=ix)moreOld();var row=$('#oldList').children[ix];[].forEach.call(document.querySelectorAll('.row.hl'),function(r){r.classList.remove('hl')});row.classList.add('hl');row.scrollIntoView({behavior:'smooth',block:'center'})}
+$('#findB').addEventListener('click',findOld);$('#findN').addEventListener('keydown',function(e){if(e.key==='Enter')findOld()});
 loadOld();
 (function(){var s=document.getElementById('snow'),ch=['❄','❅','✦','•'];for(var i=0;i<22;i++){var e=document.createElement('i');e.textContent=ch[i%4];e.style.left=Math.random()*100+'vw';e.style.fontSize=(8+Math.random()*12)+'px';e.style.animationDuration=(9+Math.random()*12)+'s';e.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(e)}})();
 </script>
