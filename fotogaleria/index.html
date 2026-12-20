@@ -130,6 +130,7 @@ body.idle .hud{opacity:0;pointer-events:none}
   <button id="bFs" title="Ecrã inteiro (F)">⛶</button>
 </div>
 
+<script src="/drivelist.js"></script>
 <script>
 var CFG={PASTAS:["reliquias","fotos"],REPO:'JCosta/Costas',RAMO:'main',SCRIPT_URL:'https://script.google.com/macros/s/AKfycbxRUPWH6DDA3T0zifNS9sSLvsWcmyugGyagqXpk1QJNqS7PIVmhFE5iJD5V3gp9J9QD/exec',DRIVE_KEY:'AIzaSyD3Hue2yC3gjeTwywOTNq5gapS4t7bs-ZE'};
 (function(){var k=new URLSearchParams(location.search).get('key');try{if(k)localStorage.setItem('drive-key',k);k=k||localStorage.getItem('drive-key')}catch(e){}if(k)CFG.DRIVE_KEY=k})();
@@ -148,16 +149,20 @@ function listFolder(p){
     .catch(function(){return []})}
 function videoUrl(id){return CFG.DRIVE_KEY?'https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&key='+encodeURIComponent(CFG.DRIVE_KEY):'https://drive.usercontent.google.com/download?id='+encodeURIComponent(id)+'&export=download&confirm=t'}
 function driveUrl(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1920'}
-function listDrive(){if(!CFG.SCRIPT_URL)return Promise.resolve([]);return fetch(CFG.SCRIPT_URL+'?action=fotos&t='+Date.now()).then(function(r){return r.json()}).then(function(d){return (d&&d.fotos||[]).map(function(x,ix){return x.v?{u:videoUrl(x.id),poster:driveUrl(x.id),id:x.id,v:1,t:'',by:x.by||'',leg:x.leg||'',rot:x.rot||0,num:ix+1}:{u:driveUrl(x.id),id:x.id,t:'',by:x.by||'',leg:x.leg||'',rot:x.rot||0,num:ix+1}})}).catch(function(){return []})}
+function listDrive(){return driveList().then(function(a){return a.map(function(x){var o={id:x.id,t:'',by:x.by||'',leg:x.leg||'',rot:x.rot||0,num:x.num};if(x.v){o.u=videoUrl(x.id);o.poster=driveUrl(x.id);o.v=1}else o.u=driveUrl(x.id);return o})}).catch(function(e){var b=$('#diag');b.textContent='📁 Não consegui ler a pasta do Drive — '+e.message;b.classList.add('on');clearTimeout(listDrive.t);listDrive.t=setTimeout(function(){b.classList.remove('on')},20000);return []})}
 Promise.all(CFG.PASTAS.map(listFolder).concat([listDrive()])).then(function(ls){fotos=[].concat.apply([],ls);
-  if(!fotos.length){$('#info').innerHTML='Ainda não há fotos nas pastas <b>'+CFG.PASTAS.join(', ')+'</b> do GitHub.';return}
+  if(!fotos.length){$('#info').innerHTML=DRIVE.err?'⚠️ Não consegui ler a pasta do Google Drive.<br><small>'+DRIVE.err.replace(/[<>&]/g,'')+'</small><br><button onclick="location.reload()">Tentar de novo</button>':'Ainda não há fotos na pasta do Google Drive.';return}
   preload()});
 /* pré-carrega tudo: depois de carregado, o diaporama funciona mesmo que a internet do restaurante falhe */
-function preload(){var done=0,ok=[];$('#info').textContent='A preparar '+fotos.length+' fotos… 0%';
-  fotos.forEach(function(f){if(f.v){f.w=16;f.h=9;ok.push(f);step();return}var im=new Image();im.onload=function(){f.w=im.naturalWidth;f.h=im.naturalHeight;f.img=im;ok.push(f);step()};im.onerror=step;im.src=f.u});
-  function step(){done++;var pc=Math.round(done/fotos.length*100);$('#prog').style.width=pc+'%';$('#info').textContent='A preparar '+fotos.length+' fotos… '+pc+'%';
-    if(done===fotos.length){fotos=fotos.filter(function(f){return ok.indexOf(f)>=0});
-      $('#info').innerHTML='✅ <b>'+fotos.length+' fotos e vídeos prontos.</b> Ligue o portátil à televisão e carregue em «Começar».<br><small>Teclas: espaço = pausa · ← → = anterior/seguinte · F = ecrã inteiro · M = música</small>';$('#go').disabled=false;contaTipos()}}}
+function preload(){var N=fotos.length,done=0,bad=0,next=0,CON=6;$('#info').textContent='A preparar '+N+' fotos… 0%';
+  function alt(f){var t=[f.u,f.u+'&r=1'];if(f.id&&CFG.DRIVE_KEY)t.push('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(f.id)+'?alt=media&key='+encodeURIComponent(CFG.DRIVE_KEY));return t}
+  function one(f,cb){if(f.v){f.w=16;f.h=9;return cb(true)}var t=alt(f);(function go(k){if(k>=t.length)return cb(false);var im=new Image();
+    im.onload=function(){f.u=t[k];f.w=im.naturalWidth;f.h=im.naturalHeight;f.img=im;cb(true)};im.onerror=function(){setTimeout(function(){go(k+1)},400*(k+1))};im.src=t[k]})(0)}
+  function pump(){while(next<N&&next-done<CON){(function(f){one(f,function(ok){if(!ok){f.bad=1;bad++}done++;step();pump()})})(fotos[next++])}}
+  function step(){var pc=Math.round(done/N*100);$('#prog').style.width=pc+'%';$('#info').textContent='A preparar '+N+' fotos… '+pc+'%';
+    if(done===N){fotos=fotos.filter(function(f){return !f.bad});
+      $('#info').innerHTML='✅ <b>'+fotos.length+' fotos e vídeos prontos.</b>'+(bad?' <small>('+bad+' não abriram)</small>':'')+(DRIVE.via==='script'?' <small>(lista via Apps Script)</small>':'')+' Ligue o portátil à televisão e carregue em «Começar».<br><small>Teclas: espaço = pausa · ← → = anterior/seguinte · F = ecrã inteiro · M = música</small>';$('#go').disabled=false;contaTipos()}}
+  if(!N)return;pump()}
 
 var order=[],pos=-1,timer=null,playing=true,DUR=8,cur=null,lock=null;
 /* fotos novas enviadas durante o almoço: procura de minuto a minuto e mostra-as logo a seguir */

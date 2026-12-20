@@ -115,8 +115,21 @@ header h1{font-family:PF,Georgia,serif;font-weight:700;font-size:32px;margin:14p
     <button class="send ghost hidden" id="oldMore">Ver mais</button>
   </div>
 </div>
+<script src="/drivelist.js"></script>
 <script>
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbxRUPWH6DDA3T0zifNS9sSLvsWcmyugGyagqXpk1QJNqS7PIVmhFE5iJD5V3gp9J9QD/exec';
+/* ---------- envio com confirmação: só diz «enviado» quando a foto chegou mesmo ao Drive ---------- */
+var KNOWN=null;
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function verifyNew(){if(!KNOWN)return Promise.resolve({ok:true,unsure:1});
+  return wait(2500).then(function chk(){return driveList()}).then(function(a){var n=a.filter(function(f){return !KNOWN[f.id]});if(n.length){n.forEach(function(f){KNOWN[f.id]=1});return {ok:true,id:n[n.length-1].id}}
+    return wait(5000).then(driveList).then(function(a){var n=a.filter(function(f){return !KNOWN[f.id]});if(n.length){n.forEach(function(f){KNOWN[f.id]=1});return {ok:true,id:n[n.length-1].id}}throw 'naochegou'})},function(){return {ok:true,unsure:1}})}
+function sendFoto(body){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+  .then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(e){return verifyNew()}if(!d.ok)throw 'script';if(KNOWN&&d.id)KNOWN[d.id]=1;return d},
+    function(){return verifyNew()})}
+function postLeg(body){return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+  .then(function(r){return r.text()}).then(function(t){var d;try{d=JSON.parse(t)}catch(e){return}if(!d.ok)throw 'script'},
+    function(){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})})}
 var $=function(s){return document.querySelector(s)};
 try{$('#by').value=localStorage.getItem('natal-by')||''}catch(e){}
 $('#by').addEventListener('change',function(){try{localStorage.setItem('natal-by',this.value.trim())}catch(e){}});
@@ -148,12 +161,12 @@ function sendVideo(j){var f=j.f,by=$('#by').value.trim();
       .catch(function(e){if(e==='longo'||e==='grande')throw e;
         // plano B: vídeos pequenos vão inteiros pelo Apps Script
         if(f.size>25*1048576)throw 'falha';lbl(j,'⬆️ a enviar…');
-        return b64(f).then(function(data){return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:by,leg:j.leg||'',mime:mime,name:f.name,data:data})})})})})}
+        return b64(f).then(function(data){return sendFoto({action:'foto',by:by,leg:j.leg||'',mime:mime,name:f.name,data:data})})})})}
 function putChunks(url,f,mime,j){var CH=8*1048576,pos=0,tries=0,bar=j.el.querySelector('.bar');
   return new Promise(function(res,rej){(function next(){var end=Math.min(pos+CH,f.size),x=new XMLHttpRequest();x.open('PUT',url);
     x.setRequestHeader('Content-Range','bytes '+pos+'-'+(end-1)+'/'+f.size);
     x.upload.onprogress=function(e){var pc=Math.round((pos+e.loaded)/f.size*100);bar.style.width=pc+'%';lbl(j,'⬆️ '+pc+'%')};
-    x.onload=function(){if(x.status===200||x.status===201)return res();
+    x.onload=function(){if(x.status===200||x.status===201){try{var d=JSON.parse(x.responseText);if(KNOWN&&d.id)KNOWN[d.id]=1}catch(e){}return res()}
       if(x.status===308){var r=x.getResponseHeader('Range');pos=r?(+r.split('-')[1]+1):end;tries=0;return next()}
       if(tries++<3)return setTimeout(next,1500*tries);rej('put '+x.status)};
     x.onerror=function(){if(tries++<3)return setTimeout(next,1500*tries);rej('rede')};
@@ -162,24 +175,24 @@ function run(){if(busy)return;var j=queue.shift();if(!j){if(sent||failed)$('#msg
   busy=true;lbl(j,'⬆️ a enviar…');$('#msg').textContent='';
   var isV=j.isV;
   (isV?sendVideo(j):shrink(j.f).then(function(du){
-    return fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'foto',by:$('#by').value.trim(),leg:j.leg||'',data:du.split(',')[1]})})}))
+    return sendFoto({action:'foto',by:$('#by').value.trim(),leg:j.leg||'',data:du.split(',')[1]})}))
   .then(function(){sent++;j.el.classList.add('ok');lbl(j,'✅ enviado');var b=j.el.querySelector('.bar');if(b)b.style.width='100%'})
-  .catch(function(e){failed++;j.el.classList.add('err');lbl(j,e==='longo'?'⚠️ mais de '+VMAX_S+' s':e==='grande'?'⚠️ demasiado grande':'⚠️ falhou')})
+  .catch(function(e){failed++;j.el.classList.add('err');lbl(j,e==='longo'?'⚠️ mais de '+VMAX_S+' s':e==='grande'?'⚠️ demasiado grande':e==='naochegou'?'⚠️ não chegou ao Drive':e==='script'?'⚠️ o servidor recusou':'⚠️ falhou')})
   .then(function(){busy=false;if(!queue.length)setTimeout(loadOld,2500);run()})}
 
 /* ---------- legendas das fotos já enviadas ---------- */
 var OLD=[],shownOld=0;
 function thumb(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w300'}
-function loadOld(){fetch(SCRIPT_URL+'?action=fotos&t='+Date.now()).then(function(r){return r.json()}).then(function(d){OLD=(d&&d.fotos||[]).map(function(f,i){f.num=i+1;return f}).reverse();$('#oldList').innerHTML='';shownOld=0;moreOld();$('#old').classList.toggle('hidden',!OLD.length)}).catch(function(){})}
+function loadOld(){driveList().then(function(a){KNOWN={};a.forEach(function(f){KNOWN[f.id]=1});OLD=a.slice().reverse();$('#oldList').innerHTML='';shownOld=0;moreOld();$('#old').classList.toggle('hidden',!OLD.length)}).catch(function(e){console.warn('Lista do Drive:',e.message)})}
 function moreOld(){OLD.slice(shownOld,shownOld+12).forEach(function(f){var row=document.createElement('div');row.className='row';
   row.innerHTML='<div class="it"><img loading="lazy" src="'+thumb(f.id)+'" alt=""><span>#'+f.num+' · '+(f.v?'🎬':'📷')+(f.by?' '+esc(f.by):'')+'</span></div><textarea maxlength="200" placeholder="Legenda (opcional): quem aparece, onde, quando…"></textarea><div class="bts"><button class="rot" title="Rodar 90°">↻ Rodar</button><button class="sv">Guardar</button></div>';
   var ta=row.querySelector('textarea'),bt=row.querySelector('.sv'),rb=row.querySelector('.rot'),im=row.querySelector('.it img');ta.value=f.leg||'';
   var setRot=function(){im.style.transform='rotate('+(f.rot||0)+'deg)'};setRot();
   rb.addEventListener('click',function(){f.rot=((f.rot||0)+90)%360;setRot();rb.textContent='…';
-    fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'legenda',id:f.id,rot:f.rot})})
+    postLeg({action:'legenda',id:f.id,rot:f.rot})
       .then(function(){rb.textContent='↻ Rodar ✓'}).catch(function(){rb.textContent='⚠️ Tentar'})});
   ta.addEventListener('input',function(){bt.classList.remove('ok');bt.textContent='Guardar'});
-  bt.addEventListener('click',function(){bt.textContent='…';fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'legenda',id:f.id,leg:ta.value.trim()})})
+  bt.addEventListener('click',function(){bt.textContent='…';postLeg({action:'legenda',id:f.id,leg:ta.value.trim()})
     .then(function(){f.leg=ta.value.trim();bt.classList.add('ok');bt.textContent='✓ Guardado'}).catch(function(){bt.textContent='⚠️ Tentar de novo'})});
   $('#oldList').appendChild(row)});shownOld+=12;$('#oldMore').classList.toggle('hidden',shownOld>=OLD.length)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
